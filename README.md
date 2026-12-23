@@ -63,7 +63,7 @@ ChirpDrop includes an optional Capacitor Android wrapper (`capacitor.config.ts` 
   npm run build && npx cap sync android
   cd android && ./gradlew assembleDebug
   ```
-- **Automated CI Builds**: Pushing to `main` (or running the workflow manually) triggers [`.github/workflows/build-apk.yml`](./.github/workflows/build-apk.yml), which builds and uploads `ChirpDrop-debug.apk` as a downloadable GitHub Actions artifact.
+- **Automated CI Builds**: Pushing to `main` (or running the workflow manually) triggers [`.github/workflows/build-apk.yml`](./.github/workflows/build-apk.yml). When repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` are configured, CI builds a v1/v2/v3-signed release APK, validates it with `apksigner verify`, and uploads `ChirpDrop-release.apk`. On forks or repositories without signing secrets, it falls back to building and uploading `ChirpDrop-debug.apk`.
 
 ## Repository Structure
 

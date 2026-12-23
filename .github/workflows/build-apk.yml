@@ -43,16 +43,73 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Build debug APK
+      - name: Prepare signing config
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+              echo "ANDROID_KEYSTORE_BASE64 is set, but one or more of ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, or ANDROID_KEY_PASSWORD is missing." >&2
+              exit 1
+            fi
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/chirpdrop-release.jks"
+            chmod 600 "$RUNNER_TEMP/chirpdrop-release.jks"
+            echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release APK
+        if: steps.signing.outputs.has_release_signing == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/chirpdrop-release.jks"
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleRelease
+
+      - name: Prepare and verify release APK
+        if: steps.signing.outputs.has_release_signing == 'true'
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ChirpDrop-release.apk
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "apksigner not found under $SDK_ROOT/build-tools/*/apksigner" >&2
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs ChirpDrop-release.apk
+
+      - name: Upload release APK artifact
+        if: steps.signing.outputs.has_release_signing == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChirpDrop-release
+          path: ChirpDrop-release.apk
+
+      - name: Build debug APK (fallback)
+        if: steps.signing.outputs.has_release_signing != 'true'
         run: |
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug
 
-      - name: Prepare APK artifact
+      - name: Prepare debug APK artifact
+        if: steps.signing.outputs.has_release_signing != 'true'
         run: cp android/app/build/outputs/apk/debug/app-debug.apk ChirpDrop-debug.apk
 
-      - name: Upload APK artifact
+      - name: Upload debug APK artifact
+        if: steps.signing.outputs.has_release_signing != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ChirpDrop-debug
           path: ChirpDrop-debug.apk
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chirpdrop-release.jks"
