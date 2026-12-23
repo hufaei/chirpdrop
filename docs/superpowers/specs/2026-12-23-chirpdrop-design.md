@@ -61,13 +61,16 @@ Because the hackathon's judging focuses on **mobile UX & cleanliness, working ex
 
 ## 5. Product & Technical Design
 
-### 5.1 Visual Direction *(Agent Default Call — open to override)*
-- **Teenage Engineering / Braun tactile audio-instrument aesthetic**:
-  - **2-state theme system** *(Agent call: intentional warm hardware default rather than auto-inverting on OS Dark Mode, so reviewers on dark-mode phones still see the signature physical-instrument look)*:
-    1. **Default Light Instrument Theme**: matte warm off-white chassis (`#F4F3EF`), crisp elevated card surface (`#FFFFFF`), subtle 1px hairline borders (`#DFDDD6`), deep charcoal ink (`#18181B`), muted stone secondary text (`#6B6A64`), and tactile International Orange (`#FF4F00`) reserved strictly for the primary **Chirp / Listen** action and active signal indicators.
-    2. **1-Tap `Aa+` High-Contrast + Large-Text Mode**: deep near-black background (`#0B0B0D`), pure white ink (`#FFFFFF`), crisp `#2C2C32` borders, high-visibility `#FF6B2B` accents (≥7:1 AAA contrast on text), and ~1.2× enlarged typography + generous spacing.
+### 5.1 Visual Direction *(Settled via `jl-impeccable` Design Research)*
+- **"Acoustic Transit Pass" (Swiss-Japanese Wayfinding aesthetic)**:
+  - **2-state theme system** *(intentional daylight-paper + deep acoustic-stage default rather than auto-inverting on OS Dark Mode, paired with an explicit 1-tap AAA high-contrast accessibility mode)*:
+    1. **Default Acoustic Transit Pass Theme**:
+       - **Deep Prussian-Cobalt Acoustic Stage**: `#0B2540` stage ground, `#F4F8FC` ink, `#9EC0E0` muted labels, and `#FBBF24` amber waveform.
+       - **Daylight Paper Workspace**: `#F2F4F7` ground, `#FFFFFF` card surface, `#0E1B2A` primary ink, `#46586B` muted text, `#D3DCE6` dividers, and `#7C90A6` control borders.
+       - **Semantic Wayfinding Accents**: Signal Vermilion transmit CTA (`#C43D0A`), Cobalt active/listen (`#0D47A1`), Emerald-Teal decoded lock (`#0B6E66`), and error red (`#B42318`).
+    2. **1-Tap `Aa+` AAA High-Contrast + Large-Text Mode (1.2× scale)**: `#05080D` ground, `#101722` surface, `#FFFFFF` ink, `#D2DEEC` muted text, `#7C95B0` control border, `#FFD447` primary CTA (with `#05080D` ink), `#4AE39B` decoded state, `#FFA6A6` error text, and 1.2× enlarged typography with generous spacing.
+  - **Self-Hosted Typography**: `@fontsource/atkinson-hyperlegible` (Braille Institute typeface for glare & low-vision clarity) paired with crisp tabular monospace telemetry (`48 kHz`, `38 / 128 B`, `AUDIBLE FAST`, live `dBFS` in Real Air, calibrated `SNR` in Air Lab) so the screen reads like a pocket acoustic instrument without visual clutter.
   - Respects `prefers-reduced-motion` across all canvas and UI transitions.
-  - Clean sans-serif UI typography paired with crisp monospace telemetry (`48 kHz`, `38 / 128 B`, `AUDIBLE FAST`, live `dBFS` in Real Air, calibrated `SNR` in Air Lab) so the screen reads like a pocket acoustic instrument without visual clutter.
 
 ### 5.2 Language & Copy *(Agent Default Call — open to override)*
 - **English UI** by default (for international judges and demo video), minimal and plain-spoken.
@@ -120,10 +123,11 @@ To ensure a solo reviewer on one device gets a real (not faked) acoustic experie
    - Chunked streaming into a fresh **real `ggwave` decoder instance** (`ggwave.decode()`).
 4. Once `ggwave` genuinely decodes the packet from the noisy waveform, the app transitions to the decoded card and logs it into Inbox (tagged `Air Lab · <SNR> dB`). If noise exceeds `ggwave`'s recovery threshold, the UI honestly reports decode failure and suggests lowering noise or switching to `Audible Normal`.
 
-### 5.6 Tech Stack & Deployment *(Agent Default Call)*
+### 5.6 Tech Stack & Deployment *(Settled)*
 - **Framework & Build**: Vite + React 19 + TypeScript (strict mode).
+- **Typography**: Self-hosted `@fontsource/atkinson-hyperlegible` bundled into static assets (zero external font CDN calls, fully offline-ready) paired with tabular monospace telemetry.
 - **Acoustic Engine**: Stock npm `ggwave` (MIT, WASM build) wrapped in a clean TypeScript service isolating WASM init, sample-rate configuration, encoding, streaming mic capture, and Solo Air Lab channel simulation.
-- **PWA / Offline Scope** *(Agent call)*: Ship a clean Web App Manifest + SVG app icon and perform zero runtime network calls once loaded (works completely offline while open), skipping Service Worker precaching to avoid GitHub Pages subpath (`base: './'`) cache-invalidation issues.
+- **PWA / Offline Scope**: Ship a clean Web App Manifest (`#0B2540` theme color) + geometric SVG app icon and perform zero runtime network calls once loaded (works completely offline while open), skipping Service Worker precaching to avoid GitHub Pages subpath (`base: './'`) cache-invalidation issues.
 - **Testing**: Vitest (Node environment) covering:
   1. Wire codec round-trips (Link, Wi-Fi, Contact, Note, CJK/emoji UTF-8 byte limits, reserved-prefix escaping, XSS URL rejection).
   2. Simulated air channel + real `ggwave` WASM encode → calibrated noise → decode round-trip tests (verifying clean recovery at low/moderate noise and honest failure at high noise).

@@ -1,0 +1,17 @@
+{
+  "name": "ChirpDrop — Share over sound",
+  "short_name": "ChirpDrop",
+  "description": "Zero-account, offline-capable acoustic sharing for links, Wi-Fi, contacts, and notes.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F2F4F7",
+  "theme_color": "#0B2540",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

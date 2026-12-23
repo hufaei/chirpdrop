@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ChirpDrop</string>
+    <string name="title_activity_main">ChirpDrop</string>
+    <string name="package_name">app.chirpdrop.mobile</string>
+    <string name="custom_url_scheme">app.chirpdrop.mobile</string>
+</resources>
